@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>100/50 Dice Game — Quick Rules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1020;           /* deep navy */
+      --card:#111833;         /* card base */
+      --ink:#eaf0ff;          /* main text */
+      --ink-dim:#b9c3e6;      /* secondary text */
+      --accent:#7dd3fc;       /* cyan */
+      --accent-2:#a78bfa;     /* violet */
+      --ok:#86efac;           /* green */
+      --warn:#fca5a5;         /* red */
+      --gold:#facc15;         /* gold */
+      --muted:#1a2244;        /* muted block */
+      --shadow: 0 10px 30px rgba(0,0,0,.35), 0 4px 12px rgba(23,32,71,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Manrope", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Figtree", Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1000px 600px at 10% -10%, rgba(125,211,252,.12), transparent 50%),
+        radial-gradient(1200px 700px at 110% 10%, rgba(167,139,250,.10), transparent 50%),
+        linear-gradient(180deg, #0b1020 0%, #090e1b 100%);
+    }
+    .wrap{
+      max-width:1100px;
+      margin: clamp(12px, 2vw, 24px) auto 64px;
+      padding: 0 18px;
+    }
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; flex-wrap:wrap; padding:18px 0 8px;
+    }
+    .title{
+      display:flex; align-items:center; gap:14px;
+    }
+    .dice-logo{
+      width:54px;height:54px; border-radius:14px; display:grid; place-items:center;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#081225; font-size:28px; font-weight:900; box-shadow:var(--shadow);
+    }
+    h1{margin:0;font-weight:800;letter-spacing:.3px;font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem)}
+    .sub{color:var(--ink-dim);margin-top:4px;font-family:"Figtree",sans-serif}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      background:linear-gradient(180deg, #1e2a53, #141c39);
+      border:1px solid rgba(125,211,252,.25);
+      color:var(--ink); padding:10px 14px; border-radius:12px; cursor:pointer;
+      box-shadow:var(--shadow); font-weight:700; letter-spacing:.3px;
+    }
+    .btn:hover{filter:brightness(1.08)}
+
+    /* Grid layout */
+    .grid{display:grid; gap:16px; grid-template-columns: repeat(12, 1fr); margin-top:18px}
+    .card{
+      grid-column: span 12;
+      background:linear-gradient(180deg, #0f1733, #0c142a);
+      border:1px solid rgba(167,139,250,.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 16px;
+    }
+    .card h2{margin:4px 0 12px; font-size: clamp(1.1rem, 1.05rem + .7vw, 1.6rem)}
+    .muted{background:var(--muted); border-radius:14px; padding:10px 12px; margin:10px 0}
+    .pill{display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; font-size:.9rem}
+    .pill.gold{background:rgba(250, 204, 21, .15); color:var(--gold); border:1px solid rgba(250,204,21,.35)}
+    .pill.cyan{background:rgba(125, 211, 252, .12); color:var(--accent); border:1px solid rgba(125,211,252,.35)}
+    .pill.violet{background:rgba(167,139,250, .12); color:var(--accent-2); border:1px solid rgba(167,139,250,.35)}
+
+    /* Two-column cards */
+    .cols{display:grid; gap:16px; grid-template-columns: repeat(12, 1fr)}
+    .col-6{grid-column: span 12}
+    @media (min-width: 860px){ .col-6{grid-column: span 6} }
+
+    /* Lists & tables */
+    ul,ol{margin:10px 0 2px; padding-left: 20px}
+    li{margin:6px 0}
+
+    table{width:100%; border-collapse:separate; border-spacing:0 10px; font-variant-numeric: tabular-nums}
+    th,td{padding:10px 12px; text-align:left}
+    thead th{color:var(--ink-dim); font-weight:700; letter-spacing:.3px}
+    tbody tr{background:#101735; border:1px solid rgba(125,211,252,.15)}
+    tbody td:first-child{border-radius:10px 0 0 10px}
+    tbody td:last-child{border-radius:0 10px 10px 0}
+
+    .die{display:inline-grid; place-items:center; width:28px; height:28px; border-radius:7px; background:#0e1530; border:1px solid rgba(255,255,255,.08); box-shadow: inset 0 0 0 2px rgba(125,211,252,.08)}
+    .die.big{width:34px;height:34px;border-radius:8px}
+
+    .callout{display:flex; gap:12px; align-items:flex-start; background:linear-gradient(180deg, #0f1b3f, #0b1430); border:1px dashed rgba(125,211,252,.35); padding:12px 14px; border-radius:14px; margin-top:10px}
+
+    footer{margin:26px 0 6px; text-align:center; color:var(--ink-dim); font-size:.9rem}
+    a{color:var(--accent)}
+
+    /* Print tweaks */
+    @media print{
+      body{background:white; color:#111}
+      .card{box-shadow:none; border:1px solid #ddd; background:white}
+      .dice-logo{box-shadow:none}
+      .btn,.actions{display:none}
+      a{color:#000}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="dice-logo" aria-hidden="true">🎲</div>
+        <div>
+          <h1>100/50 Dice Game – Quick Rules</h1>
+          <div class="sub">Plain‑English rules & scoring for your house version</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </header>
+
+    <section class="grid">
+
+      <!-- Goal & Basics -->
+      <article class="card" style="grid-column: span 12">
+        <span class="pill gold">Goal</span>
+        <h2>Be the first to reach <strong>10,000 points</strong> (or your chosen target).</h2>
+        <div class="muted">Use 6 dice. On your turn, roll, set aside scoring dice, and choose to bank points or risk another roll.</div>
+      </article>
+
+      <!-- Scoring Cards -->
+      <article class="card cols">
+        <div class="col-6">
+          <span class="pill cyan">Simple Scores</span>
+          <h2>Single Dice</h2>
+          <ul>
+            <li><span class="die big">1</span> = <strong>100</strong></li>
+            <li><span class="die big">5</span> = <strong>50</strong></li>
+          </ul>
+
+          <div class="callout">
+            <div>💡</div>
+            <div>
+              Only <strong>1s</strong>, <strong>5s</strong>, and <strong>triples or better</strong> score by themselves.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <span class="pill cyan">Triples & Beyond</span>
+          <h2>Big Combos</h2>
+          <table>
+            <thead><tr><th>Combo</th><th>Points</th></tr></thead>
+            <tbody>
+              <tr><td>Three 1s</td><td><strong>1000</strong></td></tr>
+              <tr><td>Four 1s</td><td><strong>4000</strong></td></tr>
+              <tr><td>Five 1s</td><td><strong>5000</strong></td></tr>
+              <tr><td>Six 1s</td><td><strong>6000</strong></td></tr>
+              <tr><td>Three of a kind (2–6)</td><td><em>face × 100</em> (e.g., 3×4 = <strong>400</strong>)</td></tr>
+              <tr><td>Four+ of a kind (2–6)</td><td>Start at triple value, then <strong>×2</strong> for each extra die (e.g., 4×6 = <strong>1200</strong>, 5×6 = <strong>2400</strong>)</td></tr>
+              <tr><td>Straight 1‑2‑3‑4‑5‑6</td><td><strong>1250</strong> (see special rule)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Turn & Reroll Rules -->
+      <article class="card cols">
+        <div class="col-6">
+          <span class="pill violet">How a Turn Works</span>
+          <h2>Simple Turn Flow</h2>
+          <ol>
+            <li>Roll all 6 dice.</li>
+            <li>Set aside any <strong>scoring dice</strong> (1s, 5s, or triples+).</li>
+            <li>Choose to <strong>bank</strong> your points or <strong>re‑roll</strong> the rest.</li>
+            <li>If a roll shows <strong>no scoring dice</strong>, you lose everything from this turn (<em>farkle</em>).</li>
+            <li>If <strong>all dice</strong> score, you have <em>hot dice</em>: you <strong>must roll all 6 again</strong>, but you <strong>keep</strong> the points you already earned this turn.</li>
+          </ol>
+          <div class="callout"><div>✔️</div><div><strong>Getting on the board:</strong> you need <strong>350+</strong> in one turn before you can start banking toward your total.</div></div>
+        </div>
+
+        <div class="col-6">
+          <span class="pill violet">Re‑Roll Rules</span>
+          <h2>Risk, but Leave One</h2>
+          <ul>
+            <li>When re‑rolling, you must always <strong>leave one scoring die behind</strong>.</li>
+            <li>A <strong>triple (or four/five of a kind)</strong> counts as <strong>one unit</strong> — you can’t split it to free dice.</li>
+            <li>If you set aside singles (e.g., <strong>1</strong> and <strong>5</strong>), you may keep just the <strong>1</strong> and re‑roll the rest.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Special Rules -->
+      <article class="card">
+        <span class="pill gold">Special House Rules</span>
+        <h2>Read These — They Matter</h2>
+        <ul>
+          <li><strong>Straight (1‑2‑3‑4‑5‑6) = 1250</strong>, but you must <strong>re‑roll all 6 dice</strong> immediately. To lock in that 1250, the next roll must show a normal scoring outcome: <strong>any 1</strong>, <strong>any 5</strong>, or <strong>any triple</strong>.</li>
+          <li><strong>First roll only:</strong> If you roll <em>two 1s, two 5s, and a pair</em>, you must <strong>re‑roll all 6 dice</strong>. Points only count if that next roll has a <strong>1</strong>, <strong>5</strong>, or <strong>triple</strong>.</li>
+          <li><strong>Hot dice:</strong> if you’ve used all dice for scoring during your turn, you must roll them all again — but your <strong>current turn total is safe</strong>.</li>
+        </ul>
+      </article>
+
+      <!-- Quick Reference Table -->
+      <article class="card">
+        <span class="pill cyan">Quick Reference</span>
+        <h2>At‑a‑Glance Scoring Table</h2>
+        <table>
+          <thead>
+            <tr><th>Dice</th><th>Points</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="die">1</span></td><td>100</td><td>Single</td></tr>
+            <tr><td><span class="die">5</span></td><td>50</td><td>Single</td></tr>
+            <tr><td>3×1</td><td>1000</td><td rowspan="4">Special 1s scale</td></tr>
+            <tr><td>4×1</td><td>4000</td></tr>
+            <tr><td>5×1</td><td>5000</td></tr>
+            <tr><td>6×1</td><td>6000</td></tr>
+            <tr><td>3×(2–6)</td><td>face × 100</td><td>e.g., 3×4 = 400</td></tr>
+            <tr><td>4–6×(2–6)</td><td>double per extra die</td><td>e.g., 4×6 = 1200, 5×6 = 2400</td></tr>
+            <tr><td>1‑2‑3‑4‑5‑6</td><td>1250</td><td>Must re‑roll all; next roll must score</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- Win Condition -->
+      <article class="card" style="grid-column: span 12">
+        <span class="pill gold">Winning</span>
+        <h2>End of Game</h2>
+        <ul>
+          <li>When a player reaches or passes <strong>10,000</strong>, every other player gets <strong>one last turn</strong>.</li>
+          <li>Highest total wins.</li>
+        </ul>
+      </article>
+
+      <!-- Scoreboard (Mobile‑friendly Interactive) -->
+      <article class="card" id="scoreboard">
+        <span class="pill gold">Live Scoreboard</span>
+        <h2>Track Players & Scores (mobile‑friendly)</h2>
+        <div class="muted">Add players, build a round with quick-add buttons, bank it to the card, then post qualifying rounds to the shared table. Still enforces the <strong>350+ to get on the board</strong> rule.</div>
+
+        <div class="cols" style="margin-top:10px">
+          <div class="col-6">
+            <label for="targetScore" class="sub" style="display:block;margin-bottom:6px">Target score</label>
+            <input id="targetScore" type="number" min="500" step="50" value="10000" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(125,211,252,.35);background:#0e1530;color:var(--ink)"/>
+          </div>
+          <div class="col-6">
+            <label for="newPlayerName" class="sub" style="display:block;margin-bottom:6px">Add player</label>
+            <div style="display:flex;gap:8px">
+              <input id="newPlayerName" type="text" placeholder="Player name" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(167,139,250,.35);background:#0e1530;color:var(--ink)"/>
+              <button class="btn" id="addPlayerBtn">＋ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="playersWrap" style="margin-top:14px;display:grid;gap:12px"></div>
+
+        <div id="scoreTableWrap" style="margin-top:22px"></div>
+
+        <div class="callout" id="toast" style="display:none;margin-top:14px"><div>ℹ️</div><div id="toastMsg">Message</div></div>
+      </article>
+
+    </section>
+
+    <script>
+      (function(){
+        const $ = (sel, root=document) => root.querySelector(sel);
+        const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+        function uid(){ return Math.random().toString(36).slice(2,9); }
+
+        const stateKey = 'dice1050_state_v1';
+        const defaultState = { target: 10000, players: [], tableEntries: [] };
+
+        const sanitizePlayer = (p) => ({
+          id: typeof p.id === 'string' && p.id ? p.id : uid(),
+          name: typeof p.name === 'string' && p.name ? p.name : 'Player',
+          total: typeof p.total === 'number' ? p.total : 0,
+          qualified: !!p.qualified,
+          turn: typeof p.turn === 'number' ? p.turn : 0,
+          lastRound: typeof p.lastRound === 'number' ? p.lastRound : null,
+          lastRoundPosted: !!p.lastRoundPosted
+        });
+
+        const sanitizeEntry = (entry) => {
+          const createdAt = typeof entry.createdAt === 'number' ? entry.createdAt : Date.now();
+          return {
+            id: typeof entry.id === 'string' && entry.id ? entry.id : uid(),
+            playerId: typeof entry.playerId === 'string' ? entry.playerId : '',
+            playerName: typeof entry.playerName === 'string' && entry.playerName ? entry.playerName : 'Player',
+            score: typeof entry.score === 'number' ? entry.score : 0,
+            createdAt
+          };
+        };
+
+        const loadState = () => {
+          try {
+            const stored = JSON.parse(localStorage.getItem(stateKey));
+            if(stored && typeof stored === 'object'){
+              return {
+                target: typeof stored.target === 'number' ? stored.target : defaultState.target,
+                players: Array.isArray(stored.players) ? stored.players.map(sanitizePlayer) : [],
+                tableEntries: Array.isArray(stored.tableEntries) ? stored.tableEntries.map(sanitizeEntry) : []
+              };
+            }
+          } catch {}
+          return { ...defaultState };
+        };
+        const saveState = () => localStorage.setItem(stateKey, JSON.stringify(state));
+
+        let state = loadState();
+
+        const playersWrap = $('#playersWrap');
+        const tableWrap = $('#scoreTableWrap');
+        const targetScoreInput = $('#targetScore');
+        const newPlayerInput = $('#newPlayerName');
+        const addPlayerBtn = $('#addPlayerBtn');
+        const toast = $('#toast');
+        const toastMsg = $('#toastMsg');
+        let toastTimer = null;
+
+        function showToast(msg){
+          toastMsg.textContent = msg;
+          toast.style.display = 'flex';
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(()=>{ toast.style.display='none'; }, 2200);
+        }
+
+        function render(){
+          targetScoreInput.value = state.target;
+          if(!state.players.length){
+            playersWrap.innerHTML = '<div class="muted">No players yet. Add names above to start tracking.</div>';
+            renderTable();
+            return;
+          }
+
+          playersWrap.innerHTML = state.players.map(p => {
+            const qualifiedBadge = p.qualified ? '<span class="pill cyan" title="This player has met the 350+ entry rule">On the board</span>' : '<span class="pill" style="background:rgba(252,165,165,.14);color:var(--warn);border:1px solid rgba(252,165,165,.35)" title="Needs 350+ in a single turn to start banking">Needs 350+</span>';
+            const reached = p.total >= state.target;
+            const currentRound = p.turn || 0;
+            const lastRound = typeof p.lastRound === 'number' ? p.lastRound : null;
+            const lastRoundValue = lastRound === null ? '—' : lastRound;
+            const lastRoundPending = lastRound !== null && !p.lastRoundPosted ? '<span style="color:var(--gold);font-size:.75rem;font-weight:700">pending</span>' : '';
+            const currentRoundHighlight = !p.qualified && currentRound >= 350 ? 'color: var(--accent);' : '';
+            return `
+              <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <strong style="font-size:1.05rem">${escapeHtml(p.name)}</strong>
+                    ${qualifiedBadge}
+                  </div>
+                  <div style="font-size:1.3rem;font-weight:800;${reached? 'color: var(--ok);' : ''}" title="Total banked score">${p.total}</div>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+                  <div class="muted" style="display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px">
+                    <span style="color:var(--ink-dim);font-size:.85rem">Current round</span>
+                    <strong style="font-size:1rem;${currentRoundHighlight}">${currentRound}</strong>
+                  </div>
+                  <div class="muted" style="display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;flex-wrap:wrap">
+                    <span style="color:var(--ink-dim);font-size:.85rem">Last round</span>
+                    <strong style="font-size:1rem">${lastRoundValue}</strong>
+                    ${lastRoundPending}
+                  </div>
+                </div>
+
+                <div class="cols" style="margin-top:10px">
+                  <div class="col-6">
+                    <label class="sub" style="display:block;margin-bottom:6px">Add to current round</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      ${[50,100,200,300,400,500,600,1000,1250].map(v=>`<button class="btn" data-act="add" data-id="${p.id}" data-val="${v}">+${v}</button>`).join('')}
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <label class="sub" style="display:block;margin-bottom:6px">Custom adjust</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <input type="number" inputmode="numeric" pattern="[0-9]*" placeholder="Points" data-input="amount" data-id="${p.id}" style="flex:1;min-width:120px;padding:10px 12px;border-radius:12px;border:1px solid rgba(125,211,252,.35);background:#0e1530;color:var(--ink)">
+                      <button class="btn" data-act="addCustom" data-id="${p.id}">+ Add</button>
+                      <button class="btn" data-act="subCustom" data-id="${p.id}">− Subtract</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                  <button class="btn" data-act="bankTurn" data-id="${p.id}">Bank current round</button>
+                  <button class="btn" data-act="clearTurn" data-id="${p.id}">Clear round</button>
+                  <button class="btn" data-act="postRound" data-id="${p.id}">Post last round to table</button>
+                  <button class="btn" data-act="postZero" data-id="${p.id}">Post 0 (bust)</button>
+                  <button class="btn" data-act="qualify" data-id="${p.id}">Mark 350+ turn</button>
+                  <button class="btn" data-act="resetPlayer" data-id="${p.id}">Reset Player</button>
+                  <button class="btn" data-act="remove" data-id="${p.id}">Remove</button>
+                </div>
+
+              </div>`;
+          }).join('');
+          renderTable();
+        }
+
+        function renderTable(){
+          if(!tableWrap) return;
+          if(!state.tableEntries.length){
+            tableWrap.innerHTML = '<div class="muted">No posted scores yet. Use "Post last round to table" or "Post 0 (bust)" once a player is ready.</div>';
+            return;
+          }
+
+          const grouped = state.tableEntries.reduce((acc, entry) => {
+            if(!acc.has(entry.playerId)){
+              acc.set(entry.playerId, { name: entry.playerName, scores: [], total: 0, latestTs: entry.createdAt });
+            }
+            const bucket = acc.get(entry.playerId);
+            bucket.scores.push({ value: entry.score, createdAt: entry.createdAt, id: entry.id });
+            bucket.total += entry.score;
+            if(entry.createdAt > bucket.latestTs){ bucket.latestTs = entry.createdAt; }
+            return acc;
+          }, new Map());
+
+          const rows = Array.from(grouped.entries())
+            .sort((a,b)=>{
+              const totalDiff = b[1].total - a[1].total;
+              if(totalDiff !== 0) return totalDiff;
+              return a[1].name.localeCompare(b[1].name);
+            })
+            .map(([playerId, data], idx) => {
+              const orderedScores = data.scores.sort((a,b)=>a.createdAt - b.createdAt);
+              const scoreList = orderedScores.map(s => s.value).join(', ');
+              return `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${escapeHtml(data.name)}</td>
+                  <td style="font-variant-numeric: tabular-nums">${scoreList || '—'}</td>
+                  <td><strong>${data.total}</strong></td>
+                  <td style="text-align:right;display:flex;justify-content:flex-end;gap:6px">
+                    <button class="btn" data-act="undoPlayer" data-player="${playerId}" style="padding:8px 10px;font-size:.85rem">Undo last</button>
+                    <button class="btn" data-act="clearPlayer" data-player="${playerId}" style="padding:8px 10px;font-size:.85rem">Clear</button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+
+          tableWrap.innerHTML = `
+            <h3 style="margin:0 0 10px;font-size:1.05rem;font-weight:700;letter-spacing:.3px">Score Table</h3>
+            <table>
+              <thead><tr><th>#</th><th>Player</th><th>Rounds</th><th>Total</th><th style="text-align:right">Actions</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+
+        function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+
+        function addPlayer(){
+          const name = (newPlayerInput.value || '').trim();
+          if(!name){ showToast('Enter a player name'); return; }
+          state.players.push({ id: uid(), name, total: 0, qualified: false, turn: 0, lastRound: null, lastRoundPosted: false });
+          newPlayerInput.value='';
+          saveState(); render();
+        }
+
+        function maybeCelebrate(p){
+          if(p.total >= state.target){ showToast(`${p.name} hit the target! 🎉`); }
+        }
+
+        function addTableEntry(player, score){
+          state.tableEntries.push({
+            id: uid(),
+            playerId: player.id,
+            playerName: player.name,
+            score,
+            createdAt: Date.now()
+          });
+        }
+
+        function addToTurn(id, amount){
+          const p = state.players.find(x=>x.id===id); if(!p) return;
+          amount = Number(amount)||0; if(amount<=0) return;
+          p.turn = Math.max(0, (p.turn || 0) + amount);
+          saveState(); render();
+        }
+
+        function subFromTurn(id, amount){
+          const p = state.players.find(x=>x.id===id); if(!p) return;
+          amount = Number(amount)||0; if(amount<=0) return;
+          p.turn = Math.max(0, (p.turn || 0) - amount);
+          saveState(); render();
+        }
+
+        function clearTurn(player){
+          if(!player) return;
+          player.turn = 0;
+          saveState(); render();
+        }
+
+        function bankTurn(player){
+          if(!player) return;
+          const roundScore = Number(player.turn)||0;
+          if(roundScore <= 0){ showToast(`${player.name} has no round points to bank`); return; }
+          if(!player.qualified && roundScore < 350){
+            showToast(`${player.name} needs 350+ in one round to bank onto their total`);
+            return;
+          }
+          player.total += roundScore;
+          player.lastRound = roundScore;
+          player.lastRoundPosted = false;
+          player.turn = 0;
+          if(roundScore >= 350){ player.qualified = true; }
+          maybeCelebrate(player);
+          saveState(); render();
+          showToast(`${player.name} banked ${roundScore}`);
+        }
+
+        function postRound(player){
+          if(!player) return;
+          if(typeof player.lastRound !== 'number'){
+            showToast(`Bank a round for ${player.name} before posting`);
+            return;
+          }
+          if(player.lastRoundPosted){
+            showToast(`${player.name}'s last round is already posted`);
+            return;
+          }
+          const score = player.lastRound;
+          if(score > 0 && score < 350){
+            showToast(`${player.name}'s last round must be 350+ to post. Use "Post 0" for a bust.`);
+            return;
+          }
+          addTableEntry(player, score);
+          player.lastRoundPosted = true;
+          saveState(); render();
+          showToast(`${player.name} posted ${score} to the table`);
+        }
+
+        function postZero(player){
+          if(!player) return;
+          player.turn = 0;
+          player.lastRound = 0;
+          player.lastRoundPosted = true;
+          addTableEntry(player, 0);
+          saveState(); render();
+          showToast(`${player.name} logged a 0 for this round`);
+        }
+
+        function undoLastEntry(playerId){
+          const entries = state.tableEntries.filter(entry => entry.playerId === playerId);
+          if(!entries.length){ showToast('Nothing to undo'); return; }
+          entries.sort((a,b)=>a.createdAt - b.createdAt);
+          const removed = entries.pop();
+          state.tableEntries = state.tableEntries.filter(entry => entry.id !== removed.id);
+          const player = state.players.find(p => p.id === playerId);
+          if(player){ player.lastRoundPosted = false; }
+          saveState(); render();
+          showToast(`Removed last posted score for ${removed.playerName}`);
+        }
+
+        function clearEntries(playerId){
+          const hadEntries = state.tableEntries.some(entry => entry.playerId === playerId);
+          if(!hadEntries){ showToast('No entries to clear'); return; }
+          const player = state.players.find(p => p.id === playerId);
+          state.tableEntries = state.tableEntries.filter(entry => entry.playerId !== playerId);
+          if(player){ player.lastRoundPosted = false; }
+          saveState(); render();
+          showToast(`Cleared table entries${player ? ` for ${player.name}` : ''}`);
+        }
+
+        // Event wiring
+        addPlayerBtn.addEventListener('click', addPlayer);
+        newPlayerInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ addPlayer(); }});
+        targetScoreInput.addEventListener('change', ()=>{ state.target = Math.max(500, Number(targetScoreInput.value)||10000); saveState(); render(); });
+
+        playersWrap.addEventListener('click', (e)=>{
+          const btn = e.target.closest('button'); if(!btn) return;
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-act');
+          const p = state.players.find(x=>x.id===id);
+          if(!p) return;
+          if(act==='add'){ addToTurn(id, Number(btn.getAttribute('data-val'))); }
+          else if(act==='addCustom' || act==='subCustom'){
+            const input = playersWrap.querySelector(`input[data-input="amount"][data-id="${id}"]`);
+            const val = Number(input && input.value);
+            if(!val){ showToast('Enter points'); return; }
+            act==='addCustom' ? addToTurn(id, val) : subFromTurn(id, val);
+            if(input) input.value = '';
+          }
+          else if(act==='bankTurn'){
+            bankTurn(p);
+          }
+          else if(act==='clearTurn'){
+            clearTurn(p);
+          }
+          else if(act==='postRound'){
+            postRound(p);
+          }
+          else if(act==='postZero'){
+            postZero(p);
+          }
+          else if(act==='remove'){
+            state.players = state.players.filter(x=>x.id!==id);
+            state.tableEntries = state.tableEntries.filter(entry => entry.playerId !== id);
+            saveState(); render();
+          }
+          else if(act==='resetPlayer'){
+            p.total = 0; p.qualified = false; p.turn = 0; p.lastRound = null; p.lastRoundPosted = false; saveState(); render();
+          }
+          else if(act==='qualify'){
+            p.qualified = true; saveState(); render(); showToast(`${p.name} is now on the board`);
+          }
+        });
+
+        if(tableWrap){
+          tableWrap.addEventListener('click', (e)=>{
+            const btn = e.target.closest('button[data-act]'); if(!btn) return;
+            const act = btn.getAttribute('data-act');
+            const playerId = btn.getAttribute('data-player');
+            if(act==='undoPlayer'){
+              undoLastEntry(playerId);
+            }
+            else if(act==='clearPlayer'){
+              clearEntries(playerId);
+            }
+          });
+        }
+
+        // Initial render
+        render();
+      })();
+    </script>
+
+    <footer>
+      Made for your table rules · Print and stick this in the dice cup · Good luck!
+    </footer>
+  </div>
+</body>
+</html>
